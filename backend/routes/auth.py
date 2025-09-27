@@ -2,7 +2,13 @@ from fastapi import APIRouter, HTTPException, Cookie, Response, Header
 from typing import Optional, Dict, Any
 from pydantic import BaseModel
 from services.auth_service import AuthService
-from server import db
+import os
+from motor.motor_asyncio import AsyncIOMotorClient
+
+# MongoDB connection (temporary for auth routes)
+mongo_url = os.environ['MONGO_URL']
+client = AsyncIOMotorClient(mongo_url)
+db = client[os.environ['DB_NAME']]
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 auth_service = AuthService(db)
