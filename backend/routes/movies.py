@@ -5,12 +5,11 @@ from services.auth_service import AuthService
 from motor.motor_asyncio import AsyncIOMotorDatabase
 import os
 
-# Get database from main app
-from server import db
-
 router = APIRouter(prefix="/movies", tags=["movies"])
 tmdb_service = TMDBService()
-auth_service = AuthService(db)
+
+# Database and auth service will be injected
+auth_service = None
 
 @router.get("/popular")
 async def get_popular_movies(
