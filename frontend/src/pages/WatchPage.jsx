@@ -1,22 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Play, Pause, Volume2, VolumeX, Maximize, Settings, SkipBack, SkipForward } from 'lucide-react';
-import { mockMovies } from '../data/mockData';
+import { useContentDetails } from '../hooks/useContent';
 
 const WatchPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [movie, setMovie] = useState(null);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
   const [showControls, setShowControls] = useState(true);
   const [progress, setProgress] = useState(0);
   const [volume, setVolume] = useState(80);
+  const [mediaType, setMediaType] = useState('movie');
+  
+  const { content: movie, loading, error } = useContentDetails(parseInt(id), mediaType);
 
+  // Try both movie and tv types if not found
   useEffect(() => {
-    const foundMovie = mockMovies.find(m => m.id === parseInt(id));
-    setMovie(foundMovie);
-  }, [id]);
+    if (error && mediaType === 'movie') {
+      setMediaType('tv');
+    }
+  }, [error, mediaType]);
 
   useEffect(() => {
     let timer;
@@ -36,10 +40,27 @@ const WatchPage = () => {
     }
   }, [isPlaying]);
 
-  if (!movie) {
+  if (loading) {
     return (
       <div className="bg-black min-h-screen flex items-center justify-center">
         <div className="text-white text-xl">Loading...</div>
+      </div>
+    );
+  }
+
+  if (error || !movie) {
+    return (
+      <div className="bg-black min-h-screen flex items-center justify-center">
+        <div className="text-white text-center">
+          <h2 className="text-2xl font-semibold mb-2">Content not found</h2>
+          <p className="text-gray-400 mb-4">The requested content could not be found.</p>
+          <button
+            onClick={() => navigate(-1)}
+            className="bg-red-600 text-white px-6 py-2 rounded hover:bg-red-700 transition-colors"
+          >
+            Go Back
+          </button>
+        </div>
       </div>
     );
   }
@@ -71,8 +92,12 @@ const WatchPage = () => {
   };
 
   const getYouTubeEmbedUrl = (url) => {
-    const videoId = url.split('watch?v=')[1];
-    return `https://www.youtube.com/embed/${videoId}?autoplay=1&controls=0&modestbranding=1&rel=0`;
+    if (!url || !url.includes('youtube.com')) {
+      // Fallback video
+      return 'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&controls=0&modestbranding=1&rel=0';
+    }
+    const videoId = url.split('watch?v=')[1]?.split('&')[0];
+    return videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=1&controls=0&modestbranding=1&rel=0` : null;
   };
 
   return (
