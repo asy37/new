@@ -1,20 +1,46 @@
 import React, { useState, useEffect } from 'react';
 import { Play, Info, Volume2, VolumeX } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { mockMovies } from '../data/mockData';
+import { useFeaturedMovie } from '../hooks/useContent';
 
 const HeroSection = () => {
-  const [featuredMovie, setFeaturedMovie] = useState(null);
   const [isMuted, setIsMuted] = useState(true);
   const navigate = useNavigate();
+  const { featuredMovie, loading, error } = useFeaturedMovie();
 
-  useEffect(() => {
-    // Get featured movie
-    const featured = mockMovies.find(movie => movie.featured) || mockMovies[0];
-    setFeaturedMovie(featured);
-  }, []);
+  if (loading) {
+    return (
+      <div className="relative h-screen w-full overflow-hidden bg-gray-900 animate-pulse">
+        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent" />
+        <div className="relative z-10 flex flex-col justify-center h-full px-4 md:px-16 max-w-4xl">
+          <div className="space-y-4 md:space-y-6">
+            <div className="h-8 bg-gray-800 rounded w-32"></div>
+            <div className="h-16 bg-gray-800 rounded w-96"></div>
+            <div className="h-20 bg-gray-800 rounded w-full max-w-2xl"></div>
+            <div className="h-6 bg-gray-800 rounded w-80"></div>
+            <div className="flex space-x-4">
+              <div className="h-12 bg-gray-800 rounded w-32"></div>
+              <div className="h-12 bg-gray-800 rounded w-40"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-  if (!featuredMovie) return null;
+  if (error || !featuredMovie) {
+    return (
+      <div className="relative h-screen w-full overflow-hidden bg-gray-900">
+        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent" />
+        <div className="relative z-10 flex flex-col justify-center h-full px-4 md:px-16 max-w-4xl">
+          <div className="text-white text-center">
+            <h2 className="text-2xl font-semibold mb-2">Unable to load featured content</h2>
+            <p className="text-gray-400">Please check your connection and try again.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const handlePlay = () => {
     navigate(`/watch/${featuredMovie.id}`);
