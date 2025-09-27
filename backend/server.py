@@ -50,6 +50,12 @@ async def get_status_checks():
     status_checks = await db.status_checks.find().to_list(1000)
     return [StatusCheck(**status_check) for status_check in status_checks]
 
+# Import and include route modules after database is initialized
+from routes import movies, tv, auth
+
+# Initialize auth service in routes with database
+movies.auth_service = auth.auth_service
+
 # Include route modules
 api_router.include_router(movies.router)
 api_router.include_router(tv.router)
